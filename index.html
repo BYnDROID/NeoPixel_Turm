@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>LED Kulle kontrol</title>
+  <style>
+    body { font-family: sans-serif; background: #121212; color: white; text-align: center; }
+    .card { background: #1e1e1e; padding: 25px; border-radius: 15px; display: inline-block; width: 350px; margin-top: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    button { width: 100%; padding: 12px; margin: 6px 0; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .btn-on { background: #3498db; color: white; }
+    .btn-off { background: #e74d3ca5; color: white; margin-bottom: 20px; font-size: 16px; }
+    .btn-on:hover { background: #2980b9; }
+    .btn-off:hover { background: #c0392b; }
+    input[type="range"] { width: 100%; margin: 10px 0; }
+    .row { display: flex; justify-content: space-around; margin: 15px 0; }
+    label { color: #888; font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>LED Kule kontrol</h1>
+    
+    <button class="btn-off" onclick="setM(99)">🔴 KAPAT</button>
+    
+    <label>Hız (<span id="sv">50</span>ms)</label>
+    <input type="range" id="sp" min="5" max="300" value="50" oninput="upd()">
+
+    <div class="row">
+      <div><label>Renk 1</label><br><input type="color" id="c1" value="#00ff00" onchange="upd()"></div>
+      <div><label>Renk 2</label><br><input type="color" id="c2" value="#ff0000" onchange="upd()"></div>
+    </div>
+
+    <button class="btn-on" onclick="setM(0)">Standart (İki renkli darbe)</button>
+    <button class="btn-on" onclick="setM(2)">Gökkuşağı (Gezgin)</button>
+    <button class="btn-on" onclick="setM(3)">Renk Silme (Değiştirme)</button>
+    <button class="btn-on" onclick="setM(5)">Tarayıcı (K.I.T.T.)</button>
+    <button class="btn-on" onclick="setM(7)">İkili Kovalamaca</button>
+    <button class="btn-on" onclick="setM(1)" style="background:#555">Statik (renk 1)</button>
+  </div>
+
+  <script>
+    let s = { mode: 0, speed: 50, r:0, g:255, b:0, r2:255, g2:0, b2:0 };
+    function upd() {
+      s.speed = parseInt(document.getElementById('sp').value);
+      document.getElementById('sv').innerText = s.speed;
+      const v1 = document.getElementById('c1').value;
+      s.r = parseInt(v1.slice(1,3),16); s.g = parseInt(v1.slice(3,5),16); s.b = parseInt(v1.slice(5,7),16);
+      const v2 = document.getElementById('c2').value;
+      s.r2 = parseInt(v2.slice(1,3),16); s.g2 = parseInt(v2.slice(3,5),16); s.b2 = parseInt(v2.slice(5,7),16);
+      send();
+    }
+    function setM(m) { s.mode = m; send(); }
+    async function send() {
+      await fetch('/api/control', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(s) });
+    }
+  </script>
+</body>
+</html>
